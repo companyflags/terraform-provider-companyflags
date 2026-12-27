@@ -70,8 +70,8 @@ Editor is enough.
 ## Changes that need approval
 
 In an environment that needs approvals, a change is a request for review. The apply stops with the number of the
-request, and other changes may already be live. Once the request is approved and applied, plan again: nothing is left to
-do for that change.
+request, and other changes may already be live. Once the request is approved and applied, plan again. If the plan still
+wants to create a resource that is now in CompanyFlags, import it first.
 
 ## What stays in CompanyFlags
 
