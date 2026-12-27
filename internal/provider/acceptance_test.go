@@ -1,6 +1,8 @@
 package provider
 
 import (
+	"fmt"
+	"net/http"
 	"os"
 	"regexp"
 	"strings"
@@ -175,6 +177,103 @@ func TestAccEveryResource(t *testing.T) {
 			imported("companyflags_shared_condition.phones", project+"/tf-qa/tf-phones"),
 			imported("companyflags_role.releaser", "tf_releaser"),
 		},
+	})
+}
+
+// addAttributes adds the organization's own attributes that a tenant of the test has values of: the provider can't.
+func addAttributes(t *testing.T, types map[string]string) {
+	t.Helper()
+	for name, valueType := range types {
+		body := fmt.Sprintf(`{"name":%q,"valueType":%q}`, name, valueType)
+		req, err := http.NewRequest("POST", strings.TrimRight(os.Getenv("COMPANYFLAGS_URL"), "/")+"/api/attributes", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Authorization", "Bearer "+os.Getenv("COMPANYFLAGS_TOKEN"))
+		req.Header.Set("Content-Type", "application/json")
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		if res.StatusCode != http.StatusCreated {
+			t.Fatalf("the attribute %s: %s", name, res.Status)
+		}
+	}
+}
+
+// Everything that holds JSON, imported, then planned: nothing differs. Postgres keeps shorter keys first, so none of
+// these is in the order jsonencode writes, and the numbers are above 2^53.
+func TestAccAnImportPlansNoChange(t *testing.T) {
+	const before = `
+resource "companyflags_environment" "qa" {
+  project = "default"
+  key     = "tf-import"
+  name    = "Imports"
+}
+
+resource "companyflags_tenant_levels" "all" {
+  tenant_levels = [
+    { key = "company", singular = "company", plural = "companies" },
+    { key = "brand", singular = "brand", plural = "brands" },
+  ]
+}
+`
+	const config = before + `
+resource "companyflags_shared_condition" "phones" {
+  project     = "default"
+  environment = companyflags_environment.qa.key
+  key         = "tf-import-phones"
+  name        = "Phones"
+  conditions  = jsonencode([{ field = "tf_quota", op = "in", values = [9007199254740994] }, { field = "tf_zone", op = "in", values = ["<a> & b"] }])
+}
+
+resource "companyflags_tenant" "acme" {
+  tenant_level = "company"
+  key          = "tf-import-acme"
+  name         = "Acme"
+  attributes   = jsonencode({ tf_quota = 9007199254740994, tf_zone = "<a> & b" })
+  depends_on   = [companyflags_tenant_levels.all]
+}
+
+resource "companyflags_flag" "limits" {
+  project    = "default"
+  key        = "tf_import_limits"
+  value_type = "json"
+  kind       = "config"
+  variants = [
+    { key = "small", value = jsonencode({ quota = 9007199254740994, zone = "<a> & b" }) },
+    { key = "large", value = jsonencode({ quota = 9007199254740996, zone = "c" }) },
+  ]
+  depends_on = [companyflags_environment.qa]
+}
+
+resource "companyflags_tenant_value" "acme_limits" {
+  project     = "default"
+  environment = companyflags_environment.qa.key
+  flag        = companyflags_flag.limits.key
+  tenant      = companyflags_tenant.acme.key
+  value       = jsonencode({ quota = 9007199254740994, zone = "<a> & b" })
+}
+`
+	ids := []struct{ name, id string }{
+		{"companyflags_shared_condition.phones", "default/tf-import/tf-import-phones"},
+		{"companyflags_tenant.acme", "company/tf-import-acme"},
+		{"companyflags_flag.limits", "default/tf_import_limits"},
+		{"companyflags_tenant_value.acme_limits", "default/tf-import/tf_import_limits/tf-import-acme"},
+	}
+	forgotten := before
+	for _, r := range ids {
+		forgotten += "\nremoved {\n  from = " + r.name + "\n  lifecycle { destroy = false }\n}\n"
+	}
+	steps := []resource.TestStep{{Config: config}, {Config: forgotten}}
+	for _, r := range ids {
+		steps = append(steps, resource.TestStep{Config: config, ResourceName: r.name, ImportState: true, ImportStatePersist: true, ImportStateId: r.id})
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { addAttributes(t, map[string]string{"tf_quota": "number", "tf_zone": "string"}) },
+		ProtoV6ProviderFactories: factories,
+		Steps:                    append(steps, resource.TestStep{Config: config, PlanOnly: true}),
 	})
 }
 

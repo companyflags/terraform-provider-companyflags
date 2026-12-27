@@ -6,10 +6,12 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -17,6 +19,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/zclconf/go-cty/cty"
+	"github.com/zclconf/go-cty/cty/function/stdlib"
 )
 
 type companyflags struct{ version string }
@@ -126,6 +130,17 @@ func str(v types.String) *string {
 	}
 	s := v.ValueString()
 	return &s
+}
+
+// jsonValue is JSON from the API written as jsonencode writes it in a config, with the functions Terraform itself uses.
+// Databases keep fields in an order of their own: as they come, a plan after an import would change what is the same.
+func jsonValue(raw json.RawMessage) jsontypes.Normalized {
+	if v, err := stdlib.JSONDecode(cty.StringVal(string(raw))); err == nil {
+		if encoded, err := stdlib.JSONEncode(v); err == nil {
+			return jsontypes.NewNormalizedValue(encoded.AsString())
+		}
+	}
+	return jsontypes.NewNormalizedValue(string(raw))
 }
 
 // optional is the string from the API as Terraform keeps it: null for none.

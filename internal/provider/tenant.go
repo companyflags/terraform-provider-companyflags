@@ -58,7 +58,7 @@ func (r *tenant) read(ctx context.Context, tenantLevel, key string) (tenantModel
 	err := r.client.Do(ctx, "GET", PathOf("tenant-levels", tenantLevel, "tenants", key), nil, &e)
 	attributes := jsontypes.NewNormalizedNull()
 	if len(e.Attributes) > 0 && string(e.Attributes) != "null" {
-		attributes = jsontypes.NewNormalizedValue(string(e.Attributes))
+		attributes = jsonValue(e.Attributes)
 	}
 	return tenantModel{TenantLevel: types.StringValue(tenantLevel), Key: types.StringValue(e.Key), Name: types.StringValue(e.Name), Parent: optional(e.Parent), Attributes: attributes}, err
 }

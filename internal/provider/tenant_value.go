@@ -60,7 +60,7 @@ func (r *tenantValue) read(ctx context.Context, m tenantValueModel) (tenantValue
 	if len(now.Value) == 0 || string(now.Value) == "null" {
 		return m, &APIError{Status: 404, Code: "not_found", Message: "it has rules of its own there, and no value"}
 	}
-	m.Value = jsontypes.NewNormalizedValue(string(now.Value))
+	m.Value = jsonValue(now.Value)
 	return m, nil
 }
 

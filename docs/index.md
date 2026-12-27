@@ -10,8 +10,7 @@ description: |-
 customers. This provider keeps an organization as code: its projects, environments, flags, customers with their own
 values, and roles.
 
-Every change goes through the same checks, approvals and History as a change in the console. The provider also works
-with OpenTofu.
+Every change goes through the same checks, approvals and History as a change in the console.
 
 ## Example Usage
 

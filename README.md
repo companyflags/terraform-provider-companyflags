@@ -1,4 +1,4 @@
-# The CompanyFlags provider for Terraform and OpenTofu
+# The CompanyFlags provider for Terraform
 
 Keeps a [CompanyFlags](https://company-flags.com) organization as code: projects, environments, feature flags, customers
 with their own values, and roles. What it changes goes through the same checks, approvals and History as a change in the

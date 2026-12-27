@@ -1,4 +1,4 @@
-// The CompanyFlags provider for Terraform and OpenTofu: the organization as code, on the stable API (/api/v1).
+// The CompanyFlags provider for Terraform: the organization as code, on the stable API (/api/v1).
 package main
 
 import (

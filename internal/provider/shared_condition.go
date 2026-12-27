@@ -62,7 +62,7 @@ func (r *sharedCondition) read(ctx context.Context, project, env, key string, wa
 		return was, err
 	}
 	return sharedConditionModel{Project: types.StringValue(project), Environment: types.StringValue(env), Key: types.StringValue(s.Key), Name: types.StringValue(s.Name),
-		Conditions: jsontypes.NewNormalizedValue(string(s.Conditions)), Version: types.Int64Value(s.Version), Reason: was.Reason}, nil
+		Conditions: jsonValue(s.Conditions), Version: types.Int64Value(s.Version), Reason: was.Reason}, nil
 }
 
 func (r *sharedCondition) put(ctx context.Context, plan sharedConditionModel, version int64) (sharedConditionModel, error) {

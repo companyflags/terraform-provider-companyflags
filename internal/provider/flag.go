@@ -144,7 +144,7 @@ func (r *flagResource) read(ctx context.Context, project, key string, was flagMo
 	}
 	m.Tags = types.SetValueMust(types.StringType, tags)
 	for _, v := range f.Variants {
-		m.Variants = append(m.Variants, variantModel{Key: types.StringValue(v.Key), Value: jsontypes.NewNormalizedValue(string(v.Value))})
+		m.Variants = append(m.Variants, variantModel{Key: types.StringValue(v.Key), Value: jsonValue(v.Value)})
 	}
 	services := map[string]attr.Value{}
 	for env, list := range f.Services {
