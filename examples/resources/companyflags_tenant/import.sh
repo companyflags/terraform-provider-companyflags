@@ -1,0 +1,1 @@
+terraform import companyflags_tenant.globex company/globex

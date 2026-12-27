@@ -1,0 +1,1 @@
+terraform import companyflags_flag.banner checkout/top_banner

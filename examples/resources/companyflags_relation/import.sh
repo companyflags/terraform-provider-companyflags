@@ -1,0 +1,1 @@
+terraform import companyflags_relation.checkout_needs_payments checkout/12

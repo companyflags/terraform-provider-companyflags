@@ -1,0 +1,1 @@
+terraform import companyflags_shared_condition.phones checkout/prod/phones

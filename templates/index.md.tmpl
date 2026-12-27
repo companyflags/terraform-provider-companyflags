@@ -1,0 +1,47 @@
+---
+page_title: "CompanyFlags Provider"
+description: |-
+  Keep CompanyFlags projects, environments, feature flags, tenants and roles as code.
+---
+
+# CompanyFlags Provider
+
+[CompanyFlags](https://company-flags.com) is a feature flag and remote config service for products that serve many
+customers. This provider keeps an organization as code: its projects, environments, flags, customers with their own
+values, and roles.
+
+Every change goes through the same checks, approvals and History as a change in the console. The provider also works
+with OpenTofu.
+
+## Example Usage
+
+{{ tffile .ExampleFile }}
+
+## Authentication
+
+1. In CompanyFlags, sign in as an admin and open **Account → Access tokens → Create token**.
+2. Under **Role**, choose **Admin: changes settings (Terraform)**, then copy the token.
+3. Set the address of your organization and the token where Terraform runs:
+
+```shell
+export COMPANYFLAGS_URL="https://flags.example.com"
+export COMPANYFLAGS_TOKEN="cfp_..."
+```
+
+Keep the token out of your Terraform files. To manage only flags, tenants and shared conditions, a token with the role
+Editor is enough.
+
+## Changes that need approval
+
+In an environment that needs approvals, a change is a request for review. The apply stops with the number of the
+request, and other changes may already be live. Once the request is approved and applied, plan again. If the plan still
+wants to create a resource that is now in CompanyFlags, import it first.
+
+## What stays in CompanyFlags
+
+The provider keeps what a flag is, and each customer's own value of it. Turning a flag on, its rules and its rollouts
+stay in the console and the [management API](https://company-flags.com/reference/api/management).
+
+The [Terraform guide](https://company-flags.com/integrations/terraform) has a complete walkthrough.
+
+{{ .SchemaMarkdown | trimspace }}

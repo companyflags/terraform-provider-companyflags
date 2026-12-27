@@ -1,0 +1,1 @@
+terraform import companyflags_project.checkout checkout

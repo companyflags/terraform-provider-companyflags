@@ -1,0 +1,1 @@
+terraform import companyflags_tenant_value.globex_seats checkout/prod/seats/globex

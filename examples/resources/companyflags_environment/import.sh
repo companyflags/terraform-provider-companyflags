@@ -1,0 +1,1 @@
+terraform import companyflags_environment.staging checkout/staging
